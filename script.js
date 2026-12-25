@@ -313,8 +313,7 @@ dropzone.addEventListener('drop', (e) => {
 // ==========================================
 // ФИЗИКА РЕАЛИСТИЧНОГО ВЗРЫВА НА CANVAS
 // ==========================================
-let explosionParticles = [];
-let shockwaves = [];
+let fireworkParts = [];
 let flashAlpha = 0;
 let floorY = window.innerHeight - 75;
 
@@ -322,114 +321,95 @@ window.addEventListener('resize', () => {
     floorY = window.innerHeight - 75;
 });
 
-function playSmallExplosionSound() {
+// Звук запуска и залпов фейерверка
+function playFireworkSound() {
     try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const audioCtx = new AudioCtx();
-        const duration = 0.8;
 
-        // Короткий хлопок
-        const bufferSize = audioCtx.sampleRate * duration;
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.2));
-        }
+        // Несколько хлопков салюта с задержкой
+        const delays = [0, 0.25, 0.45, 0.7, 0.9];
+        delays.forEach(delay => {
+            const startTime = audioCtx.currentTime + delay;
+            const duration = 0.45;
+            const bufferSize = audioCtx.sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
 
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.08));
+            }
 
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(800, audioCtx.currentTime);
-        filter.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + duration);
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
 
-        const noiseGain = audioCtx.createGain();
-        noiseGain.gain.setValueAtTime(0.8, audioCtx.currentTime);
-        noiseGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1200 + Math.random() * 600, startTime);
 
-        noise.connect(filter);
-        filter.connect(noiseGain);
-        noiseGain.connect(audioCtx.destination);
-        noise.start();
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.4, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            noise.start(startTime);
+        });
     } catch (e) {}
 }
 
-function spawnSmallBlast(x, y) {
-    // Одна небольшая ударная волна
-    shockwaves.push({ 
-        x, y, 
-        radius: 10, 
-        speed: 10, 
-        lineWidth: 8, 
-        alpha: 0.9, 
-        color: '255, 230, 120' 
-    });
-
-    // Компактное облако огня и дыма
-    for (let i = 0; i < 30; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 6 + 1;
-        const isFire = i < 18;
-        explosionParticles.push({
-            x, y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 1.5,
-            size: isFire ? Math.random() * 20 + 12 : Math.random() * 28 + 18,
-            grow: isFire ? 0.35 : 0.55,
-            drag: 0.9,
-            gravity: -0.04,
-            alpha: 1,
-            heat: 1.0,
-            coolRate: 0.025,
-            decay: isFire ? 0.025 : 0.015,
-            type: isFire ? 'fire' : 'smoke'
-        });
-    }
-
-    // Разлетающиеся детали снеговика (морковка, ведро, ветки, шарф, угольки)
+// Разлет деталей снеговика с конфетти
+function spawnFireworkCelebration(x, y) {
     const partsList = ['carrot', 'bucket', 'stick', 'stick', 'scarf', 'coal', 'coal', 'coal'];
     partsList.forEach(partName => {
-        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
-        const speed = Math.random() * 10 + 6;
-        explosionParticles.push({
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.8;
+        const speed = Math.random() * 9 + 5;
+        fireworkParts.push({
             x, y,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 3,
+            vy: Math.sin(angle) * speed - 4,
             angle: Math.random() * Math.PI * 2,
-            vAngle: (Math.random() - 0.5) * 0.35,
+            vAngle: (Math.random() - 0.5) * 0.3,
             drag: 0.985,
-            gravity: 0.35,
+            gravity: 0.32,
             bounce: 0.5,
             alpha: 1,
             decay: 0.006,
-            type: 'part',
             partName: partName
         });
     });
 }
 
-function triggerSnowmanExplosion(x, y) {
-    playSmallExplosionSound();
+function triggerSnowmanFirework(x, y) {
+    playFireworkSound();
 
-    // Легкая короткая тряска экрана
-    document.body.classList.add('shake-effect');
-    setTimeout(() => document.body.classList.remove('shake-effect'), 450);
+    // Мягкая праздничная вспышка без тряски экрана
+    flashAlpha = 0.25;
 
-    // Небольшая вспышка
-    flashAlpha = 0.35;
+    // Разлет деталей
+    spawnFireworkCelebration(x, y);
 
-    // Запускаем локальный взрыв на месте снеговика
-    spawnSmallBlast(x, y);
-
-    // Запускаем серию фейерверков (используем вашу существующую функцию createFirework)
+    // Мощный каскад фейерверков (используем вашу функцию createFirework)
     if (typeof createFirework === 'function') {
-        createFirework(x, y - 30);
-        setTimeout(() => createFirework(x - 110, y - 90), 200);
-        setTimeout(() => createFirework(x + 110, y - 90), 350);
-        setTimeout(() => createFirework(x - 60, y - 160), 550);
-        setTimeout(() => createFirework(x + 60, y - 160), 700);
-        setTimeout(() => createFirework(x, y - 200), 900);
+        createFirework(x, y - 40);
+        setTimeout(() => {
+            createFirework(x - 130, y - 110);
+            createFirework(x + 130, y - 110);
+        }, 200);
+        setTimeout(() => {
+            createFirework(x - 70, y - 190);
+            createFirework(x + 70, y - 190);
+        }, 450);
+        setTimeout(() => {
+            createFirework(x, y - 240);
+            createFirework(x - 160, y - 160);
+            createFirework(x + 160, y - 160);
+        }, 700);
+        setTimeout(() => {
+            createFirework(x - 50, y - 130);
+            createFirework(x + 50, y - 130);
+        }, 950);
     }
 }
 
@@ -484,89 +464,45 @@ function drawDebrisPart(ctx, p) {
     ctx.restore();
 }
 
-function animateExplosion() {
+function animateFireworkCelebration() {
     if (flashAlpha > 0) {
         ctx.save();
-        ctx.fillStyle = 'rgba(255, 245, 210, ' + flashAlpha + ')';
+        ctx.fillStyle = 'rgba(255, 250, 220, ' + flashAlpha + ')';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.restore();
-        flashAlpha -= 0.05;
+        flashAlpha -= 0.04;
     }
 
-    for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const sw = shockwaves[i];
-        sw.radius += sw.speed;
-        sw.alpha -= 0.04;
-        sw.lineWidth *= 0.94;
-        if (sw.alpha <= 0) {
-            shockwaves.splice(i, 1);
-            continue;
-        }
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(' + sw.color + ', ' + sw.alpha + ')';
-        ctx.lineWidth = sw.lineWidth;
-        ctx.stroke();
-        ctx.restore();
-    }
-
-    for (let i = explosionParticles.length - 1; i >= 0; i--) {
-        const p = explosionParticles[i];
+    for (let i = fireworkParts.length - 1; i >= 0; i--) {
+        const p = fireworkParts[i];
         p.vx *= p.drag;
         p.vy *= p.drag;
         p.vy += p.gravity;
         p.x += p.vx;
         p.y += p.vy;
         p.alpha -= p.decay;
+        p.angle += p.vAngle;
 
         if (p.bounce && p.y > floorY) {
             p.y = floorY;
             p.vy = -p.vy * p.bounce;
             p.vx *= 0.8;
-            if (p.vAngle) p.vAngle *= 0.7;
+            p.vAngle *= 0.7;
         }
 
         if (p.alpha <= 0) {
-            explosionParticles.splice(i, 1);
+            fireworkParts.splice(i, 1);
             continue;
         }
 
-        if (p.type === 'fire') {
-            p.size += p.grow;
-            p.heat = Math.max(0, p.heat - p.coolRate);
-            ctx.save();
-            const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.size);
-            grad.addColorStop(0, 'rgba(255, 245, 150, ' + p.alpha + ')');
-            grad.addColorStop(0.5, 'rgba(255, 120, 20, ' + (p.alpha * 0.85) + ')');
-            grad.addColorStop(1, 'rgba(200, 30, 0, 0)');
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-        } else if (p.type === 'smoke') {
-            p.size += p.grow;
-            ctx.save();
-            const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.size);
-            grad.addColorStop(0, 'rgba(60, 65, 75, ' + (p.alpha * 0.7) + ')');
-            grad.addColorStop(1, 'rgba(55, 60, 70, 0)');
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-        } else if (p.type === 'part') {
-            p.angle += p.vAngle;
-            drawDebrisPart(ctx, p);
-        }
+        drawDebrisPart(ctx, p);
     }
 
-    requestAnimationFrame(animateExplosion);
+    requestAnimationFrame(animateFireworkCelebration);
 }
-animateExplosion();
+animateFireworkCelebration();
 
-// Нажатие на кнопку «Взорвать снеговика»
+// Нажатие на кнопку запуска фейерверка
 destroyBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     const rect = document.getElementById('snowman-stage').getBoundingClientRect();
@@ -582,7 +518,7 @@ destroyBtn.addEventListener('click', (e) => {
     partBucket.classList.add('hidden');
     destroyBtn.classList.add('hidden');
 
-    triggerSnowmanExplosion(centerX, centerY);
+    triggerSnowmanFirework(centerX, centerY);
 
     setTimeout(() => {
         snowballsCount = 0;

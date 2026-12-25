@@ -539,6 +539,7 @@ const rouletteTrack = document.getElementById('roulette-track');
 const prizeResult = document.getElementById('prize-result');
 const wonItemCard = document.getElementById('won-item-card');
 const resetGiftBtn = document.getElementById('reset-gift-btn');
+const giftBoxStage = document.getElementById('gift-box-stage');
 
 // Список новогодних подарков с разной редкостью (как в CS2)
 const nyGiftsPool = [

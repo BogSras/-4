@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Year's Timer</title>
+</head>
+<body>
+    <!-- Холст для снегопада -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Дед Мороз -->
+    <div id="santa" class="santa" draggable="false">
+        <div class="santatext hidden" id="santatext">
+            <p>Ньо-хо-хо! <br> С новым годом!</p>
+        </div>
+        <img id="santaimg" src="images/Screenshot_2-e1607372458925-Photoroom.png" alt=""> 
+        
+    </div>
+
+    <header>
+        <div class="headerdiv">
+            <p class="title1">New year's timer</p>
+            <button id="snow-toggle" class="snow-btn">❄️ Снег: ВКЛ</button>
+        </div>
+    </header>
+    <ul id="garland" class="garland"></ul>
+    <main>
+        <div class="maindiv">
+            <p class="title2">До нового года осталось</p>
+            <div class="nydiv">
+                <div id="ny-timer">
+                    <p>
+                        <span id="days">00</span> д
+                        <span id="hours">00</span> ч
+                        <span id="minutes">00</span> м
+                        <span id="seconds">00</span> с
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="snowman-game">
+            <!-- Панель предметов слева -->
+            <div class="items-panel">
+                <p class="panel-title">1. Скатайте основу:</p>
+                <div id="snowball" class="draggable" draggable="true">
+                    ⚪ Снежный ком (<span id="snow-count">3</span> шт.)
+                </div>
+        
+                <p class="panel-title" style="margin-top: 8px;">2. Украсьте (после основы):</p>
+                <div id="carrot" class="draggable locked" draggable="true">🥕 Морковка и угольки</div>
+                <div id="stick" class="draggable locked" draggable="true">🪵 Руки-ветки</div>
+                <div id="scarf" class="draggable locked" draggable="true">🧣 Тёплый шарф</div>
+                <div id="bucket" class="draggable locked" draggable="true">🪣 Ведро на голову</div>
+            </div>
+        
+            <!-- Зона сборки снеговика -->
+            <div id="dropzone" class="drop-zone">
+                <p id="drop-hint">Перетащите сюда 3 снежных кома, чтобы начать!</p>
+                <p id="error-toast" class="error-toast hidden"></p>
+        
+                <!-- Сцена со снеговиком -->
+                <div id="snowman-stage" class="snowman-stage">
+                    <!-- Голова -->
+                    <div id="snow-head" class="snow-ball head hidden">
+                        <div id="part-bucket" class="bucket hidden"></div>
+                        <div id="part-face" class="face hidden">
+                            <span class="eye left"></span>
+                            <span class="eye right"></span>
+                            <div class="nose"></div>
+                            <div class="mouth">
+                                <span></span><span></span><span></span><span></span>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <!-- Шарф -->
+                    <div id="part-scarf" class="scarf hidden">
+                        <div class="scarf-tail"></div>
+                    </div>
+        
+                    <!-- Средний ком -->
+                    <div id="snow-middle" class="snow-ball middle hidden">
+                        <span class="button-coal b1"></span>
+                        <span class="button-coal b2"></span>
+                        <div id="part-arms" class="arms hidden">
+                            <div class="arm left"></div>
+                            <div class="arm right"></div>
+                        </div>
+                    </div>
+        
+                    <!-- Нижний ком -->
+                    <div id="snow-bottom" class="snow-ball bottom hidden"></div>
+                </div>
+        
+                <!-- Кнопка взрыва -->
+                <button id="destroy-btn" class="destroy-btn hidden">💣 Взорвать снеговика</button>
+            </div>
+        </div>
+        <div class="cases">
+            <div class="case-module">
+            <p class="case-title">🎄 Новогодний розыгрыш подарков</p>
+        
+            <!-- Этап 1: Закрытый подарок и кнопка -->
+            <div id="gift-box-stage" class="gift-box-stage">
+                <div class="gift-box-icon">🎁</div>
+                <button id="open-gift-btn" class="open-gift-btn">🎁 Получить подарок</button>
+            </div>
+        
+            <!-- Этап 2: Рулетка предметов (изначально скрыта) -->
+            <div id="roulette-stage" class="roulette-stage hidden">
+                <div class="roulette-window">
+                    <!-- Центральная линия-указатель как в CS2 -->
+                    <div class="roulette-pointer"></div>
+                    <!-- Лента с предметами -->
+                    <div id="roulette-track" class="roulette-track"></div>
+                </div>
+            </div>
+        
+            <!-- Этап 3: Результат выпадения (изначально скрыт) -->
+            <div id="prize-result" class="prize-result hidden">
+                <p class="prize-label">Вам выпал подарок:</p>
+                <div id="won-item-card" class="won-item-card"></div>
+                <button id="reset-gift-btn" class="open-gift-btn" style="margin-top: 15px;">🔄 Открыть ещё раз</button>
+            </div>
+        </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footerdiv"></div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
